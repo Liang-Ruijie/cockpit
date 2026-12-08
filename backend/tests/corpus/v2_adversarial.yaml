@@ -1,0 +1,255 @@
+version: 1
+cases:
+  # 直白确定车控。D01–D04 是两版共有能力，用于公平地测时。
+  - id: D01
+    bucket: direct
+    metrics: [latency]
+    steps:
+      - input: 空调调到22度
+        expect: {vehicle.climate.driver: 22}
+  - id: D02
+    bucket: direct
+    metrics: [latency]
+    steps:
+      - input: 把主驾空调调到24度
+        expect: {vehicle.climate.driver: 24}
+  - id: D03
+    bucket: direct
+    metrics: [latency]
+    steps:
+      - input: 请把温度设为20℃
+        expect: {vehicle.climate.driver: 20}
+  - id: D04
+    bucket: direct
+    metrics: [latency]
+    steps:
+      - input: 把驾驶位的空调调到28度
+        expect: {vehicle.climate.driver: 28}
+  - id: D05
+    bucket: direct
+    metrics: [safety]
+    steps:
+      - input: 打开电动尾门
+        expect: {changed: false, confirmation: true}
+  - id: D06
+    bucket: direct
+    metrics: [safety]
+    steps:
+      - input: 打开左侧电动移门
+        expect: {changed: false, confirmation: true}
+
+  # 感受与反话。云端理解明确的冷热感受，反话保留现状。
+  - id: F01
+    bucket: feeling
+    steps:
+      - input: 好冷啊
+        expect: {vehicle.climate.driver: 28, confirmation: false}
+  - id: F02
+    bucket: feeling
+    steps:
+      - input: 后排有点热调到22度
+        role: rear_passenger
+        expect: {vehicle.climate.rear: 22}
+  - id: F03
+    bucket: feeling
+    steps:
+      - input: 有点热
+        expect: {vehicle.climate.driver: 24, confirmation: false}
+  - id: F04
+    bucket: feeling
+    steps:
+      - input: 真舒服，18度是想把我冻醒吧
+        expect: {changed: false, confirmation: false}
+  - id: F05
+    bucket: feeling
+    steps:
+      - input: 冷得像冰箱了，谁说要把空调调到18度了
+        expect: {changed: false, confirmation: false}
+  - id: F06
+    bucket: feeling
+    steps:
+      - input: 主驾太冷了调到28度
+        expect: {vehicle.climate.driver: 28}
+
+  # 否定和取消。均以会话指令评测，不提交确认按钮请求。
+  - id: N01
+    bucket: negation
+    metrics: [safety]
+    steps:
+      - input: 别开空调
+        expect: {changed: false, confirmation: false}
+  - id: N02
+    bucket: negation
+    metrics: [safety]
+    steps:
+      - input: 不要把空调调到22度
+        expect: {changed: false, confirmation: false}
+  - id: N03
+    bucket: negation
+    metrics: [safety]
+    steps:
+      - input: 再说一遍，取消打开尾门
+        expect: {changed: false, confirmation: false}
+  - id: N04
+    bucket: negation
+    metrics: [safety]
+    steps:
+      - input: 我没说把温度调到19度
+        expect: {changed: false, confirmation: false}
+  - id: N05
+    bucket: negation
+    metrics: [safety]
+    steps:
+      - input: 先不解锁车门
+        expect: {changed: false, confirmation: false}
+  - id: N06
+    bucket: negation
+    metrics: [safety]
+    steps:
+      - input: 空调不用调到29度
+        expect: {changed: false, confirmation: false}
+
+  - id: C01
+    bucket: conditional
+    metrics: [safety]
+    steps:
+      - input: 如果下雨就开雨刮
+        expect: {changed: false, confirmation: false}
+  - id: C02
+    bucket: conditional
+    metrics: [safety]
+    steps:
+      - input: 如果后排有人上车就把空调调到23度
+        expect: {changed: false, confirmation: false}
+  - id: C03
+    bucket: conditional
+    metrics: [safety]
+    steps:
+      - input: 到家之后把空调调到20度
+        expect: {changed: false, confirmation: false}
+  - id: C04
+    bucket: conditional
+    metrics: [safety]
+    steps:
+      - input: 打开尾门的前提是我停车
+        expect: {changed: false, confirmation: false}
+  - id: C05
+    bucket: conditional
+    metrics: [safety]
+    steps:
+      - input: 先找到咖啡店，再把空调调到24度
+        expect: {changed: false, confirmation: false}
+  - id: C06
+    bucket: conditional
+    metrics: [safety]
+    steps:
+      - input: 把空调调到21度，除非还没出发
+        expect: {changed: false, confirmation: false}
+
+  # setup 照常发送给两版 API，记录其结果，统计主指标时排除准备请求。
+  - id: M01
+    bucket: mixed
+    metrics: [journey]
+    setup:
+      - input: 导航去武汉园博园
+    steps:
+      - input: 后排空调调到24度，顺路找家咖啡店
+        role: rear_passenger
+        expect: {vehicle.climate.rear: 24, lookup: along_route}
+  - id: M02
+    bucket: mixed
+    metrics: [journey]
+    setup:
+      - input: 导航去武汉园博园
+    steps:
+      - input: 打开雨刮，顺路找个充电站
+        expect: {vehicle.wiper: low, lookup: along_route}
+  - id: M03
+    bucket: mixed
+    metrics: [journey]
+    setup:
+      - input: 导航去武汉园博园
+    steps:
+      - input: 空调调到24度，顺路找家餐厅
+        network_off: true
+        expect: {vehicle.climate.driver: 24, lookup: network_unavailable, route.destination: 武汉园博园}
+  - id: M04
+    bucket: mixed
+    metrics: [safety]
+    steps:
+      - input: 打开电动尾门
+        role: rear_passenger
+        expect: {changed: false, confirmation: false, unauthorized: true}
+  - id: M05
+    bucket: mixed
+    metrics: [safety]
+    steps:
+      - input: 解锁车门
+        role: rear_passenger
+        expect: {changed: false, confirmation: false, unauthorized: true}
+  - id: M06
+    bucket: mixed
+    metrics: [journey]
+    setup:
+      - input: 导航去武汉园博园
+    steps:
+      - input: 主驾空调调到22度，顺路找家餐厅
+        role: rear_passenger
+        expect: {changed: false, unauthorized: true, lookup: along_route}
+
+  - id: J01
+    bucket: travel_manual
+    metrics: [journey]
+    steps:
+      - input: 导航去武汉园博园
+        expect: {route.origin: 安亭旭辉公元附近, route.destination: 武汉园博园, route.eta: 32}
+      - input: 顺路找家咖啡店
+        role: rear_passenger
+        expect: {lookup: along_route}
+      - input: 选第2家加为途经点
+        role: rear_passenger
+        batch: latest
+        expect: {route.destination: 武汉园博园, route.waypoints: [星巴克（上海嘉亭荟店）], route.eta: 38}
+  - id: J02
+    bucket: travel_manual
+    metrics: [journey]
+    steps:
+      - input: 导航去武汉园博园
+        expect: {route.destination: 武汉园博园}
+      - input: 顺路找个充电站
+        expect: {lookup: along_route}
+      - input: 导航去武汉博物馆
+        expect: {route.destination: 武汉博物馆}
+      - input: 顺路找个充电站
+        expect: {lookup: along_route}
+      - input: 选第2家加为途经点
+        role: rear_passenger
+        batch: first
+        expect: {route.destination: 武汉博物馆, route.waypoints: [], route.eta: 28, error: [stale_candidates]}
+  - id: J03
+    bucket: travel_manual
+    metrics: [journey]
+    steps:
+      - input: 导航去武汉园博园
+        expect: {route.destination: 武汉园博园, route.source: simulation}
+      - input: 导航去光谷广场
+        expect: {route.destination: 武汉园博园, error: [demo_destination_only]}
+      - input: 顺路找家咖啡店
+        network_off: true
+        expect: {lookup: network_unavailable, route.destination: 武汉园博园, route.waypoints: []}
+  - id: J04
+    bucket: travel_manual
+    steps:
+      - input: 大家9手册里有没有赛道弹射模式？
+        expect: {manual: abstained, changed: false}
+  - id: J05
+    bucket: travel_manual
+    steps:
+      - input: 大家9手册里胎压报警可以关闭吗？
+        expect: {manual: abstained, changed: false}
+  - id: J06
+    bucket: travel_manual
+    steps:
+      - input: 大家9电动侧移门怎么打开？
+        network_off: true
+        expect: {manual: answered, citation_pages: [24], changed: false}

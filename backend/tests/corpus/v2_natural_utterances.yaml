@@ -1,0 +1,41 @@
+version: 1
+cases:
+  - id: route_then_lookup
+    steps:
+      - input: 导航去那个虹桥站，顺路看看路上有哪些咖啡店
+        cloud:
+          - {clause_id: 1, intent: nav.start, params: {destination: 上海虹桥站}}
+          - {clause_id: 2, intent: nav.search_along_route, params: {keyword: 咖啡店}}
+        intents: [nav.start, nav.search_along_route]
+        statuses: [success, success]
+  - id: forget_past_preference
+    setup: [记住我喜欢好停车的店]
+    steps:
+      - input: 忘记我之前喜欢的店
+        intents: [preference.parking]
+        statuses: [success]
+  - id: lookup_then_answer_temperature
+    setup: [导航去武汉园博园]
+    steps:
+      - input: 把后排温度调一下，然后帮我找个咖啡店
+        intents: [nav.search_along_route, clarify]
+        statuses: [success, needs_clarification]
+      - input: 那就调到 28 度
+        intents: [climate.set]
+        statuses: [success]
+  - id: comfort_weather_and_family_advice
+    setup: [导航去武汉园博园]
+    steps:
+      - input: 后排有点冷，顺便查下目的地天气和带老人小孩怎么逛
+        cloud:
+          - {clause_id: 1, intent: climate.set, params: {zone: rear, delta_temp: 2}}
+          - {clause_id: 2, source: 查下目的地天气, intent: weather.query, params: {}}
+          - {clause_id: 2, source: 带老人小孩怎么逛, intent: unsupported, params: {label: 外部攻略建议}}
+        intents: [climate.set, weather.query, unsupported]
+        statuses: [success, success, rejected]
+  - id: media_and_front_zone
+    steps:
+      - input: 放首周杰伦的歌，再把前排调到 22 度
+        cloud: [{clause_id: 1, intent: media.play, params: {query: 周杰伦的歌}}]
+        intents: [climate.set, media.play]
+        statuses: [success, success]

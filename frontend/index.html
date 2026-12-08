@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="dark">
+  <link rel="icon" href="data:,">
+  <title>智能座舱</title>
+</head>
+<body class="lab">
+  <header class="lab-header" aria-label="座舱控制">
+    <div class="lab-left-actions">
+      <fieldset class="role-select">
+        <legend class="sr-only">发起音区</legend>
+        <label><input type="radio" name="role" value="driver" checked><span>主驾</span></label>
+        <label><input type="radio" name="role" value="rear_passenger"><span>后排</span></label>
+      </fieldset>
+      <div class="lab-gear">
+        <div class="motion-actions" role="group" aria-label="挡位">
+          <button type="button" id="park" aria-label="P 挡 驻车" aria-pressed="false" disabled>P</button>
+          <button type="button" id="depart" aria-label="D 挡 行驶" aria-pressed="false" disabled>D</button>
+        </div>
+        <span class="motion-chip" id="motion" aria-live="polite">—</span>
+      </div>
+    </div>
+    <div class="lab-top-actions">
+      <label class="network-switch network-control" title="模拟断网">
+        <span class="lab-connection" id="connection" data-state="loading" role="status">正在连接</span>
+        <input type="checkbox" id="network-off" aria-label="模拟断网" role="switch" disabled><i aria-hidden="true"></i>
+      </label>
+      <div class="playback">
+        <p id="speech-status" class="sr-only" role="status" hidden></p>
+        <button type="button" id="stop-speech" class="stop-speech" hidden>
+          <svg viewBox="0 0 16 16" aria-hidden="true"><rect x="4" y="4" width="8" height="8" rx="1.5" fill="currentColor"/></svg>
+          停止播报
+        </button>
+        <label class="network-switch voice-switch">
+          <span>语音播报</span><input type="checkbox" id="voice-output" role="switch" checked><i aria-hidden="true"></i>
+        </label>
+      </div>
+    </div>
+  </header>
+
+  <main class="lab-layout">
+    <section class="lab-stage" aria-label="车辆俯视与控制">
+      <div class="car-stage" id="car-stage"></div>
+      <div class="vehicle-readings" id="vehicle-controls" role="group" aria-label="车控">
+        <button type="button" data-control="left" disabled><span>左移门</span><strong id="left-door">—</strong></button>
+        <button type="button" data-control="right" disabled><span>右移门</span><strong id="right-door">—</strong></button>
+        <button type="button" data-control="trunk" disabled><span>尾门</span><strong id="trunk">—</strong></button>
+        <button type="button" data-control="lock" disabled><span>门锁</span><strong id="lock">—</strong></button>
+        <button type="button" data-control="wiper" disabled><span>雨刮</span><strong id="wiper">—</strong></button>
+        <button type="button" id="charge-port" disabled><span>充电口盖</span><strong id="charge-port-state">—</strong></button>
+      </div>
+    </section>
+
+    <section class="lab-assistant" id="assistant" aria-label="行程与结果">
+      <section class="route-panel" aria-label="导航路线">
+        <div id="route" aria-live="polite"><h2>正在读取路线…</h2></div>
+        <button type="button" id="arrive" class="route-arrive" hidden disabled>抵达终点</button>
+      </section>
+      <p id="driving-notice" class="driving-notice">行驶中车控触屏已锁定，可用模拟语音体验行车指令</p>
+      <div class="context-scroll" id="context-scroll">
+        <div id="activity" class="activity" role="log" aria-label="执行结果">
+          <div class="activity-empty" id="empty"><h2>座舱已就绪</h2><p>试试「后排调到 24 度，再点杯冰美式」。</p></div>
+        </div>
+        <div id="route-candidates" aria-live="polite"></div>
+        <details id="run-history" class="run-history" hidden>
+          <summary>历史结果</summary>
+          <div id="history-results"></div>
+        </details>
+      </div>
+      <div class="result-footer">
+        <div id="confirmations" class="confirmations" aria-label="待确认操作"></div>
+        <p id="arrival-suggestion" class="arrival-suggestion" role="status" hidden></p>
+        <p id="feedback" class="feedback" role="status" hidden></p>
+      </div>
+      <div class="composer" id="composer">
+        <nav class="presets" aria-label="快捷预设">
+          <button type="button" data-preset="mixed" disabled>调温＋咖啡预览</button>
+          <button type="button" data-preset="offline" disabled>断网跑同一句</button>
+          <button type="button" data-preset="comfort" disabled>有点冷</button>
+          <button type="button" data-preset="parking" disabled>记住停车偏好</button>
+          <button type="button" data-preset="trunk" disabled>主驾开尾门</button>
+          <button type="button" data-preset="reject" disabled>后排越权示例</button>
+          <button type="button" data-preset="services" disabled>音乐＋天气</button>
+        </nav>
+        <form id="command" class="command-form">
+          <label for="user-input" class="sr-only">模拟语音输入</label>
+          <input id="user-input" name="command" type="text" maxlength="500" required autocomplete="off" disabled
+            placeholder="模拟语音输入，例如「导航去上海虹桥站」">
+          <button id="send" class="send-button" type="submit" disabled>发送</button>
+        </form>
+      </div>
+    </section>
+  </main>
+
+  <script type="module" src="/src/cockpit.ts"></script>
+</body>
+</html>
