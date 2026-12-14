@@ -1,5 +1,14 @@
 # Cockpit
 
+**[🚀 在线体验](https://liang-ruijie.github.io/cockpit/)**　·　[交互回放](https://liang-ruijie.github.io/cockpit/#experience)　·　[产品决策](https://liang-ruijie.github.io/cockpit/#decisions)　·　[评测记录](https://liang-ruijie.github.io/cockpit/#evaluation)
+
+**梁瑞杰 · 车载多音区 AI Agent · 个人独立开发**  
+我负责产品规划、交互设计、开发联调与评测。在线案例可直接查看复合任务、断网降级与权限确认。本地运行方式见下方「快速开始」。
+
+在同一批 36 条固定文本用例中，云端模型规划通过 36 条，本地规则通过 32 条。差异集中在口语化调温。两组在其中 16 条安全用例中均未出现误执行。测试使用模拟音区与车况，实车表现仍需验证。
+
+---
+
 智能座舱 AI Agent 本地可运行 POC —— 演示并验证「自然语言一句话 → 拆解为多个业务任务 → 工具执行 → 失败分别处理 → 全链路可追溯」，参考车型为上汽大通 MAXUS 大家9（七座纯电 MPV）。
 
 ![座舱演示](docs/原型图/桌面端-1920px.png)
