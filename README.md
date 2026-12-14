@@ -2,7 +2,7 @@
 
 **[🚀 在线体验](https://liang-ruijie.github.io/cockpit/)**　·　[交互回放](https://liang-ruijie.github.io/cockpit/#experience)　·　[产品决策](https://liang-ruijie.github.io/cockpit/#decisions)　·　[评测记录](https://liang-ruijie.github.io/cockpit/#evaluation)
 
-**梁瑞杰 · 车载多音区 AI Agent · 个人独立开发**  
+**车载多音区 AI Agent · 个人独立开发**  
 我负责产品规划、交互设计、开发联调与评测。在线案例可直接查看复合任务、断网降级与权限确认。本地运行方式见下方「快速开始」。
 
 在同一批 36 条固定文本用例中，云端模型规划通过 36 条，本地规则通过 32 条。差异集中在口语化调温。两组在其中 16 条安全用例中均未出现误执行。测试使用模拟音区与车况，实车表现仍需验证。
